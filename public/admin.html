@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Panel | Al Rehman Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🔐 Admin Panel</h1><p>Al Rehman Education Academy, Kohla</p></header>
+
+  <form id="login" style="max-width:380px;margin:0 auto">
+    <div class="sec">
+      <label>Username</label><input type="text" id="u" autocomplete="username">
+      <label style="margin-top:12px">Password</label><input type="password" id="p" autocomplete="current-password">
+      <div class="err" id="lerr"></div>
+      <button class="btn" type="submit">Login</button>
+    </div>
+  </form>
+
+  <div id="panel" style="display:none;padding:22px">
+    <div class="bar">
+      <input type="text" id="q" placeholder="Search name, number, course...">
+      <button class="btn sm gold" id="csv">⬇ Export CSV</button>
+      <button class="btn sm" id="ref">⟳ Refresh</button>
+      <button class="btn sm red" id="out">Logout</button>
+    </div>
+    <p id="count" style="margin-bottom:10px;font-weight:600"></p>
+    <div class="tw"><table><thead><tr><th>#</th><th>Student</th><th>Father</th><th>Contact</th><th>Courses</th><th>Session</th><th>Date</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+
+<div class="modal" id="m"><div class="card detail" id="mc"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let auth=sessionStorage.getItem('auth'),data=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=(m='GET',q='')=>fetch('/api/admin'+q,{method:m,headers:{Authorization:'Basic '+auth}});
+
+async function load(){
+  const r=await api();
+  if(r.status===401){sessionStorage.removeItem('auth');auth=null;return show(false,'Galat username ya password');}
+  data=(await r.json()).rows||[];show(true);draw();
+}
+function show(ok,msg=''){$('#login').style.display=ok?'none':'block';$('#panel').style.display=ok?'block':'none';$('#lerr').textContent=msg;}
+function draw(){
+  const q=$('#q').value.toLowerCase();
+  const list=data.filter(d=>JSON.stringify([d.studentName,d.fatherName,d.contact,d.whatsapp,d.address,d.courses]).toLowerCase().includes(q));
+  $('#count').textContent=`Total: ${list.length} / ${data.length} admissions`;
+  $('#rows').innerHTML=list.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.studentName)}</b></td><td>${esc(d.fatherName)}</td><td>${esc(d.contact)}</td><td>${esc((d.courses||[]).join(', '))}</td><td>${esc(d.session)}</td><td>${new Date(d.createdAt).toLocaleDateString()}</td><td style="white-space:nowrap"><button class="btn sm" onclick="view('${d._id}')">View</button> <button class="btn sm red" onclick="del('${d._id}')">Delete</button></td></tr>`).join('');
+}
+window.view=id=>{
+  const d=data.find(x=>x._id===id);
+  $('#mc').innerHTML=`<h2 style="color:#0b2a6f;text-align:center">${esc(d.studentName)}</h2>
+  ${d.photo?`<p style="text-align:center"><img src="${d.photo}" style="width:100px;border-radius:10px"></p>`:''}
+  <p><b>Father:</b> ${esc(d.fatherName)}</p><p><b>Contact:</b> ${esc(d.contact)}</p><p><b>WhatsApp:</b> ${esc(d.whatsapp)}</p>
+  <p><b>Address:</b> ${esc(d.address)}</p><p><b>Age / Gender:</b> ${esc(d.age)} / ${esc(d.gender)}</p>
+  <p><b>Education:</b> ${esc(d.education)} ${esc(d.educationOther)}</p><p><b>Courses:</b> ${esc((d.courses||[]).join(', '))}</p>
+  <p><b>Session:</b> ${esc(d.session)}</p><p><b>Interests:</b> ${esc((d.interests||[]).join(', '))} ${esc(d.interestOther)}</p>
+  <p><b>Date:</b> ${new Date(d.createdAt).toLocaleString()}</p>
+  <button class="btn" onclick="document.getElementById('m').classList.remove('show')" style="margin-top:12px">Close</button>`;
+  $('#m').classList.add('show');
+};
+window.del=async id=>{if(!confirm('Pakka delete karna hai?'))return;await api('DELETE','?id='+id);load();};
+$('#login').addEventListener('submit',e=>{e.preventDefault();auth=btoa($('#u').value+':'+$('#p').value);sessionStorage.setItem('auth',auth);load();});
+$('#q').addEventListener('input',draw);$('#ref').onclick=load;
+$('#out').onclick=()=>{sessionStorage.removeItem('auth');location.reload();};
+$('#csv').onclick=()=>{
+  const cols=['studentName','fatherName','contact','whatsapp','address','education','age','gender','courses','session','interests','createdAt'];
+  const q=v=>'"'+String(Array.isArray(v)?v.join(' | '):v??'').replace(/"/g,'""')+'"';
+  const csv=[cols.join(',')].concat(data.map(d=>cols.map(c=>q(d[c])).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='admissions.csv';a.click();
+};
+if(auth) load();
+</script>
+</body>
+</html>

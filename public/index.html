@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Admission Form | Al Rehman Education Academy Kohla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M32 14 9 26l23 12 23-12z" fill="#0a1f5c"/><path d="M19 34v9c0 3.5 6 7 13 7s13-3.5 13-7v-9l-13 6z" fill="#2457d6"/><path d="M54 26v15" stroke="#f5b700" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Al Rehman Education Academy</h1>
+    <div class="city">KOHLA</div>
+    <p>Learn Today... Lead Tomorrow...</p>
+    <div class="badges">
+      <span class="badge hot">Admissions Open Now</span>
+      <span class="badge">Digital Skills & Web Development Training</span>
+      <span class="badge">From Our Village to The World</span>
+    </div>
+  </header>
+
+  <form id="f" novalidate>
+    <div class="title">Student Admission Form</div>
+    <p class="sub">Fields marked * are required</p>
+
+    <div class="sec">
+      <h2><i>1</i>Personal Details</h2>
+      <div class="grid">
+        <div><label>Student Name *</label><input type="text" name="studentName" placeholder="Full name"></div>
+        <div><label>Father's Name *</label><input type="text" name="fatherName" placeholder="Father's full name"></div>
+        <div><label>Contact Number *</label><input type="tel" name="contact" placeholder="03XX XXXXXXX"></div>
+        <div><label>WhatsApp Number</label><input type="tel" name="whatsapp" placeholder="03XX XXXXXXX"></div>
+        <div class="full"><label>Address</label><input type="text" name="address" placeholder="Village / Town / City"></div>
+        <div><label>Age</label><input type="number" name="age" min="5" max="80" placeholder="Age"></div>
+        <div><label>Gender</label>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="gender" value="Male">Male</label>
+            <label class="opt"><input type="radio" name="gender" value="Female">Female</label>
+          </div></div>
+        <div class="full"><label>Upload Photo</label>
+          <div class="photo"><img id="prev" alt="Preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 102'%3E%3Crect width='84' height='102' fill='%23eef4ff'/%3E%3Ccircle cx='42' cy='38' r='16' fill='%23b9ccf3'/%3E%3Cpath d='M10 102q0-34 32-34t32 34z' fill='%23b9ccf3'/%3E%3C/svg%3E">
+          <input type="file" id="photo" accept="image/*"></div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><i>2</i>Educational Background</h2>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="education" value="Below Matric">Below Matric</label>
+        <label class="opt"><input type="radio" name="education" value="Matric">Matric</label>
+        <label class="opt"><input type="radio" name="education" value="Intermediate">Intermediate</label>
+        <label class="opt"><input type="radio" name="education" value="Other">Other</label>
+      </div>
+      <input type="text" name="educationOther" placeholder="Other (please specify)" style="margin-top:12px">
+    </div>
+
+    <div class="sec">
+      <h2><i>3</i>Course Selection</h2>
+      <p class="sub" style="text-align:left;margin-bottom:14px">Choose the course(s) you want to learn</p>
+      <div class="courses" id="courses"></div>
+    </div>
+
+    <div class="sec">
+      <h2><i>4</i>Preferred Session</h2>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="session" value="Girls">Girls Session</label>
+        <label class="opt"><input type="radio" name="session" value="Boys">Boys Session</label>
+      </div>
+      <p class="sub" style="text-align:left;margin:8px 0 0">Separate sessions for girls and boys</p>
+    </div>
+
+    <div class="sec">
+      <h2><i>5</i>Special Interest</h2>
+      <div class="opts" id="interests"></div>
+      <input type="text" name="interestOther" placeholder="Other" style="margin-top:12px">
+    </div>
+
+    <div class="banner">
+      <div><strong>Classes Starting 2nd & 3rd January 2027</strong><span>Saturday & Sunday &bull; Pre-classes already started &mdash; Join Now!</span></div>
+    </div>
+
+    <div class="sec">
+      <h2><i>★</i>Why Join Us?</h2>
+      <div class="chips"><span class="chip">Start from Zero</span><span class="chip">Expert Mentorship</span><span class="chip">Live Projects</span><span class="chip">Real World Skills</span><span class="chip">Better Future</span></div>
+      <p class="sub" style="text-align:left;margin:12px 0 0"><b>No computer knowledge? No problem!</b></p>
+    </div>
+
+    <div class="sec">
+      <h2><i>✎</i>Declaration</h2>
+      <label class="opt native"><input type="checkbox" id="agree"><span>I hereby declare that the information provided above is true and correct to the best of my knowledge.</span></label>
+    </div>
+
+    <div class="err" id="err"></div>
+    <button class="btn" id="btn" type="submit">Submit Admission Form</button>
+  </form>
+
+  <footer>
+    <span><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>Azad Sahib: 03464110855</span>
+    <span><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>Muzammal Ali: 03126156370</span>
+    <span><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Al Rehman Education Academy, Kohla</span>
+  </footer>
+</div>
+
+<div class="modal" id="thanks">
+  <div class="card">
+    <div class="tick">✓</div>
+    <h2 style="color:#0a1f5c">Thank You!</h2>
+    <p style="margin:12px 0 20px;line-height:1.7;color:#5b6b8c">Aapka admission form kamyabi se jama ho gaya hai. Hum jald hi aap se rabta karenge.<br><b style="color:#0a1f5c">Let's Learn, Build and Grow Together!</b></p>
+    <button class="btn" onclick="location.reload()">Close</button>
+  </div>
+</div>
+
+<script>
+const COURSES=[['HTML','Web Development','HTML, CSS, JavaScript','#2457d6'],['PHP','Laravel & PHP Development','','#e0453a'],['Re','React Development','React.js','#0aa5c9'],['Nx','Next.js Development','Next.js','#111827'],['JS','Node.js Development','Node.js & Express','#3a9b3a'],['DB','MongoDB','','#12a150'],['SQL','Database','MySQL & SQL','#e08a00'],['UI','Website Design','UI/UX Design','#7a4dd8'],['SEO','SEO & Digital Marketing','','#d6336c'],['Sec','Web Performance & Security','','#0b5cad'],['Host','Web Deployment & Hosting','','#3b6fe0'],['Full','Full Stack Development','Frontend + Backend','#0a1f5c']];
+const INTERESTS=['Laravel Development','React Development','Next.js Development','Node.js & MongoDB'];
+const $=s=>document.querySelector(s);
+$('#courses').innerHTML=COURSES.map(c=>`<label class="opt course"><input type="checkbox" name="courses" value="${c[1]}"><span class="ic" style="background:${c[3]}">${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></label>`).join('');
+$('#interests').innerHTML=INTERESTS.map(i=>`<label class="opt"><input type="checkbox" name="interests" value="${i}">${i}</label>`).join('');
+
+let photo='';
+$('#photo').addEventListener('change',e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=290;
+    const r=Math.max(240/img.width,290/img.height),w=img.width*r,h=img.height*r;
+    c.getContext('2d').drawImage(img,(240-w)/2,(290-h)/2,w,h);
+    photo=c.toDataURL('image/jpeg',.7);$('#prev').src=photo;};
+  img.src=URL.createObjectURL(file);
+});
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target),err=$('#err');err.textContent='';
+  const data=Object.fromEntries(fd.entries());
+  data.courses=fd.getAll('courses');data.interests=fd.getAll('interests');data.photo=photo;
+  if(!data.studentName?.trim()||!data.fatherName?.trim()) return err.textContent='Student aur Father ka naam likhein.';
+  if(!/^[0-9+\-\s]{10,15}$/.test(data.contact||'')) return err.textContent='Sahi contact number likhein.';
+  if(!data.courses.length) return err.textContent='Kam az kam aik course select karein.';
+  if(!$('#agree').checked) return err.textContent='Declaration par tick karein.';
+  const btn=$('#btn');btn.disabled=true;btn.textContent='Submitting...';
+  try{
+    const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||'Error');
+    $('#thanks').classList.add('show');
+  }catch(x){err.textContent=x.message||'Kuch masla hua, dobara koshish karein.';}
+  btn.disabled=false;btn.textContent='Submit Admission Form';
+});
+</script>
+</body>
+</html>
