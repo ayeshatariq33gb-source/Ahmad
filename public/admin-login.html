@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Admin Login | Al Rehman Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v=academy2027">
+</head>
+<body>
+  <main class="wrap">
+    <header><h1>Administrator Login</h1><p>Al Rehman Education Academy, Kohla</p></header>
+    <form id="login" class="login-card">
+      <div class="sec">
+        <h2>Admin access</h2>
+        <label for="username">Username</label><input id="username" autocomplete="username" required maxlength="256">
+        <label for="password" style="margin-top:12px">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256">
+        <p id="error" class="err" role="alert"></p>
+        <button id="submit" class="btn" type="submit">Sign in</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#login');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.querySelector('#submit');
+      const error = document.querySelector('#error');
+      error.textContent = '';
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username: document.querySelector('#username').value, password: document.querySelector('#password').value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to sign in.');
+        form.reset();
+        location.replace('/admin');
+      } catch (exception) {
+        error.textContent = exception.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

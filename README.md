@@ -1,22 +1,28 @@
-# Al Rehman Education Academy admissions form
+﻿# Al Rehman Education Academy admissions website
 
-This is a static HTML/CSS frontend with Vercel serverless API routes and MongoDB Atlas storage.
+Existing Express, Mongoose, and plain HTML/CSS/JS project with MongoDB Atlas storage.
 
-## Deploy to Vercel
+## Local setup
 
-1. Create a MongoDB Atlas cluster and a database user. In Atlas Network Access, allow connections from Vercel (for a simple setup, `0.0.0.0/0` permits Vercel's changing server IPs; use a database user with a strong password).
-2. Push this project to a Git repository and import it into Vercel. The project root is this folder; no build command or output directory is needed.
-3. In Vercel **Project → Settings → Environment Variables**, add `MONGODB_URI`, `ADMIN_USER`, and `ADMIN_PASS`. Use the connection string from Atlas, with the database user's password URL-encoded if it contains special characters. Choose unique admin credentials; do not use the example values.
-4. Apply the variables to the environments you will use, save, and redeploy. The form is at `/`; the admin page is at `/admin`.
-5. Open the site and submit a test admission, then log in at `/admin` and check that the record appears. Delete the test record afterward.
+1. Install Node.js, then run `npm install` in this folder.
+2. Copy `.env.example` to `.env.local`.
+3. In `.env.local`, set the MongoDB Atlas connection string, your private `ADMIN_USER` and `ADMIN_PASS`, and a random `SESSION_SECRET` with at least 32 characters. Keep `.env.local` private; it is ignored by Git.
+4. Run `npm start` and open `http://localhost:3000`.
 
-The API is `/api/submit` (POST JSON) and `/api/admin` (GET/DELETE with Basic authentication). Admission records are stored in the `alrehman.admissions` MongoDB collection. Uploaded photos are resized in the browser and stored as small data URLs with the record.
+The admission form and status page can be opened without an admin session. The `/admin` route serves only the login page until a valid admin session exists. After login it serves the dashboard. The login uses an HttpOnly, Secure, SameSite=Strict cookie that expires after eight hours.
 
-## Run locally
+## Vercel deployment
 
-Install the Vercel CLI, copy `.env.example` to `.env.local`, replace all three example values, then run `vercel dev`. Never commit `.env.local` or real credentials. `.env.example` is a template only.
+1. Push this existing project to Git and import it into Vercel.
+2. In Vercel Project Settings → Environment Variables, set `MONGODB_URI`, `ADMIN_USER`, `ADMIN_PASS`, and `SESSION_SECRET` for the environments you deploy. Make `SESSION_SECRET` a long, random value of at least 32 characters. Do not put real credentials in `.env.example` or frontend files.
+3. Redeploy after saving environment variables.
+4. Visit `/` for admissions, `/status` to check an application, and `/admin` to sign in.
 
-## Notes
+MongoDB Atlas must allow network access from the deployed Vercel function. Courses are seeded automatically on first database connection if the courses collection is empty.
 
-- Keep `MONGODB_URI`, `ADMIN_USER`, and `ADMIN_PASS` only in Vercel environment variables (or local `.env.local`), never in frontend files.
-- MongoDB Atlas must permit network connections from the deployed function. A missing or invalid URI will make form submissions/admin requests fail with a server error.
+## Security checks
+
+- A request without a valid session to `/api/admin` or any protected admin API endpoint receives HTTP 401.
+- Admin login is `POST /api/admin/login`; successful login sets the signed session cookie. Logout is `POST /api/admin/logout`.
+- Login attempts are limited to five failures per IP during each 15-minute window.
+- Public pages contain no admin navigation or admin API calls. The admin dashboard HTML is served only after the server verifies the session.

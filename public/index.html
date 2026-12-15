@@ -6,7 +6,7 @@
 <title>Student Admission Form | Al Rehman Education Academy Kohla</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=academy2027">
 </head>
 <body>
 <div class="wrap">
@@ -22,16 +22,34 @@
     </div>
   </header>
 
+  <nav class="public-nav" aria-label="Student pages">
+    <a class="active" href="/">Admission Form</a>
+    <a href="/status">Check Application Status</a>
+  </nav>
+
+  <section class="admission-hero" aria-labelledby="heroTitle">
+    <div class="admission-hero-copy">
+      <span class="hero-label"><span></span> ADMISSIONS OPEN · KOHLA</span>
+      <h2 id="heroTitle">Learn a skill.<br><em>Build your future.</em></h2>
+      <p>Take the first step toward practical digital skills. Choose the courses that interest you and send us your application.</p>
+      <div class="hero-highlights"><span><b>01</b> Choose your courses</span><span><b>02</b> Pick a session</span><span><b>03</b> Submit your form</span></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <svg viewBox="0 0 280 230" role="presentation"><path d="M43 170c28-15 58-15 91 0 33-15 63-15 91 0v-94c-30-14-60-14-91 1-31-15-61-15-91-1z" fill="#fff" stroke="#d6e2f6" stroke-width="5"/><path d="M134 78v92M60 96c17-6 34-6 51 0m-51 18c17-6 34-6 51 0m69-18c17-6 34-6 51 0m-51 18c17-6 34-6 51 0" fill="none" stroke="#83a2df" stroke-linecap="round" stroke-width="5"/><path d="m140 30-74 37 74 38 74-38z" fill="#f3b900"/><path d="M94 79v32c25 22 67 22 92 0V79l-46 24z" fill="#2457d6"/><path d="M211 67v45" stroke="#10285f" stroke-linecap="round" stroke-width="6"/><circle cx="211" cy="119" r="8" fill="#10285f"/></svg>
+      <div class="hero-float"><span class="float-dot">✓</span><span><b>Start where you are</b><small>Beginners are welcome</small></span></div>
+    </div>
+  </section>
+
   <form id="f" novalidate>
-    <div class="title">Student Admission Form</div>
-    <p class="sub">Fields marked * are required</p>
+    <div class="form-heading"><span class="form-kicker">YOUR NEXT STEP</span><div class="title">Student Admission Form</div><p class="sub">Share a few details to apply. Fields marked * are required.</p></div>
 
     <div class="sec">
       <h2><i>1</i>Personal Details</h2>
       <div class="grid">
-        <div><label>Student Name *</label><input type="text" name="studentName" placeholder="Full name"></div>
-        <div><label>Father's Name *</label><input type="text" name="fatherName" placeholder="Father's full name"></div>
-        <div><label>Contact Number *</label><input type="tel" name="contact" placeholder="03XX XXXXXXX"></div>
+        <div><label for="studentName">Student Name *</label><input id="studentName" type="text" name="studentName" placeholder="Enter the student's full name" autocomplete="name" required></div>
+        <div><label for="fatherName">Father's Name *</label><input id="fatherName" type="text" name="fatherName" placeholder="Enter father's full name" required></div>
+        <div><label for="contact">Contact Number *</label><input id="contact" type="tel" name="contact" placeholder="03XX XXXXXXX" autocomplete="tel" required></div>
         <div><label>WhatsApp Number</label><input type="tel" name="whatsapp" placeholder="03XX XXXXXXX"></div>
         <div class="full"><label>Address</label><input type="text" name="address" placeholder="Village / Town / City"></div>
         <div><label>Age</label><input type="number" name="age" min="5" max="80" placeholder="Age"></div>
@@ -40,7 +58,7 @@
             <label class="opt"><input type="radio" name="gender" value="Male">Male</label>
             <label class="opt"><input type="radio" name="gender" value="Female">Female</label>
           </div></div>
-        <div class="full"><label>Upload Photo</label>
+        <div class="full"><label for="photo">Upload Photo <span class="optional">Optional</span></label><p class="field-hint">A clear face photo helps us identify your application.</p>
           <div class="photo"><img id="prev" alt="Preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 102'%3E%3Crect width='84' height='102' fill='%23eef4ff'/%3E%3Ccircle cx='42' cy='38' r='16' fill='%23b9ccf3'/%3E%3Cpath d='M10 102q0-34 32-34t32 34z' fill='%23b9ccf3'/%3E%3C/svg%3E">
           <input type="file" id="photo" accept="image/*"></div></div>
       </div>
@@ -60,6 +78,8 @@
     <div class="sec">
       <h2><i>3</i>Course Selection</h2>
       <p class="sub" style="text-align:left;margin-bottom:14px">Choose the course(s) you want to learn</p>
+      <span class="selection-count" id="courseCount">0 selected</span>
+      <p class="notice" id="courseNotice" hidden></p>
       <div class="courses" id="courses"></div>
     </div>
 
@@ -90,7 +110,7 @@
 
     <div class="sec">
       <h2><i>✎</i>Declaration</h2>
-      <label class="opt native"><input type="checkbox" id="agree"><span>I hereby declare that the information provided above is true and correct to the best of my knowledge.</span></label>
+      <label class="opt native"><input type ="checkbox" id="agree"><span>I hereby declare that the information provided above is true and correct to the best of my knowledge.</span></label>
     </div>
 
     <div class="err" id="err"></div>
@@ -109,15 +129,21 @@
     <div class="tick">✓</div>
     <h2 style="color:#0a1f5c">Thank You!</h2>
     <p style="margin:12px 0 20px;line-height:1.7;color:#5b6b8c">Aapka admission form kamyabi se jama ho gaya hai. Hum jald hi aap se rabta karenge.<br><b style="color:#0a1f5c">Let's Learn, Build and Grow Together!</b></p>
+    <p>Your Application ID: <strong id="appId"></strong></p>
+    <p style="margin:12px"><a id="statusLink" href="/status">Check application status</a></p>
     <button class="btn" onclick="location.reload()">Close</button>
   </div>
 </div>
 
 <script>
-const COURSES=[['HTML','Web Development','HTML, CSS, JavaScript','#2457d6'],['PHP','Laravel & PHP Development','','#e0453a'],['Re','React Development','React.js','#0aa5c9'],['Nx','Next.js Development','Next.js','#111827'],['JS','Node.js Development','Node.js & Express','#3a9b3a'],['DB','MongoDB','','#12a150'],['SQL','Database','MySQL & SQL','#e08a00'],['UI','Website Design','UI/UX Design','#7a4dd8'],['SEO','SEO & Digital Marketing','','#d6336c'],['Sec','Web Performance & Security','','#0b5cad'],['Host','Web Deployment & Hosting','','#3b6fe0'],['Full','Full Stack Development','Frontend + Backend','#0a1f5c']];
 const INTERESTS=['Laravel Development','React Development','Next.js Development','Node.js & MongoDB'];
+const STARTER_COURSES=[['HTML','Web Development','HTML, CSS, JavaScript','#2457d6'],['PHP','Laravel & PHP Development','PHP and Laravel','#e0453a'],['Re','React Development','React.js','#0aa5c9'],['Nx','Next.js Development','Next.js','#111827'],['JS','Node.js Development','Node.js & Express','#3a9b3a'],['DB','MongoDB','NoSQL database','#12a150'],['SQL','Database','MySQL & SQL','#e08a00'],['UI','Website Design','UI/UX Design','#7a4dd8'],['SEO','SEO & Digital Marketing','Search and digital marketing','#d6336c'],['Sec','Web Performance & Security','Performance and secure web practices','#0b5cad'],['Host','Web Deployment & Hosting','Deploy and host websites','#3b6fe0'],['Full','Full Stack Development','Frontend + Backend','#0a1f5c']];
 const $=s=>document.querySelector(s);
-$('#courses').innerHTML=COURSES.map(c=>`<label class="opt course"><input type="checkbox" name="courses" value="${c[1]}"><span class="ic" style="background:${c[3]}">${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></label>`).join('');
+function renderCourses(list){const host=$('#courses');host.innerHTML=list.map(c=>`<label class="opt course"><input type="checkbox" name="courses" value="${esc(c.name)}"><span class="ic" style="background:${esc(c.color)}">${esc(c.code)}</span><b>${esc(c.name)}</b><small>${esc(c.description)}</small></label>`).join('')||'<p>No courses are available right now.</p>';if(!host.dataset.ready){host.addEventListener('change',updateCourseCount);host.dataset.ready='true';}updateCourseCount();}
+async function loadCourses(){const host=$('#courses');host.innerHTML='<p>Loading courses…</p>';try{const r=await fetch('/api/courses'),j=await r.json();if(!r.ok)throw new Error(j.error);renderCourses(j.courses||[]);if(r.headers.get('X-Course-Source')==='defaults'){$('#courseNotice').textContent='Showing the academy course list while the database reconnects. Applications cannot be saved until the database connection is fixed.';$('#courseNotice').hidden=false;}}catch(e){renderCourses(STARTER_COURSES.map(([code,name,description,color],order)=>({code,name,description,color,order})));$('#courseNotice').textContent='The starter courses are shown because the live course list could not be reached. If submitting fails, try again after the website connection is restored.';$('#courseNotice').hidden=false;}}
+function updateCourseCount(){const count=$('#courses').querySelectorAll('input[name="courses"]:checked').length;$('#courseCount').textContent=`${count} course${count===1?'':'s'} selected`;$('#courseCount').classList.toggle('has-selection',count>0);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+loadCourses();
 $('#interests').innerHTML=INTERESTS.map(i=>`<label class="opt"><input type="checkbox" name="interests" value="${i}">${i}</label>`).join('');
 
 let photo='';
@@ -145,7 +171,7 @@ $('#f').addEventListener('submit',async e=>{
     const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const j=await r.json();
     if(!r.ok) throw new Error(j.error||'Error');
-    $('#thanks').classList.add('show');
+    $('#appId').textContent=j.appId;$('#statusLink').href='/status';$('#thanks').classList.add('show');
   }catch(x){err.textContent=x.message||'Kuch masla hua, dobara koshish karein.';}
   btn.disabled=false;btn.textContent='Submit Admission Form';
 });

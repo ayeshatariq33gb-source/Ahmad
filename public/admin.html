@@ -1,80 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin Panel | Al Rehman Academy</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Admin Dashboard | Al Rehman Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css?v=academy2027">
 </head>
-<body>
-<div class="wrap">
-  <header><h1>🔐 Admin Panel</h1><p>Al Rehman Education Academy, Kohla</p></header>
-
-  <form id="login" style="max-width:380px;margin:0 auto">
-    <div class="sec">
-      <label>Username</label><input type="text" id="u" autocomplete="username">
-      <label style="margin-top:12px">Password</label><input type="password" id="p" autocomplete="current-password">
-      <div class="err" id="lerr"></div>
-      <button class="btn" type="submit">Login</button>
-    </div>
-  </form>
-
-  <div id="panel" style="display:none;padding:22px">
-    <div class="bar">
-      <input type="text" id="q" placeholder="Search name, number, course...">
-      <button class="btn sm gold" id="csv">⬇ Export CSV</button>
-      <button class="btn sm" id="ref">⟳ Refresh</button>
-      <button class="btn sm red" id="out">Logout</button>
-    </div>
-    <p id="count" style="margin-bottom:10px;font-weight:600"></p>
-    <div class="tw"><table><thead><tr><th>#</th><th>Student</th><th>Father</th><th>Contact</th><th>Courses</th><th>Session</th><th>Date</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-  </div>
-</div>
-
-<div class="modal" id="m"><div class="card detail" id="mc"></div></div>
-
+<body class="admin-page"><main class="wrap">
+<header><h1>Admin Dashboard</h1><p>Al Rehman Education Academy, Kohla</p></header>
+<section id="panel" class="dashboard">
+<div class="dashboard-heading"><div><span class="eyebrow">PRIVATE ADMIN AREA</span><h2>Admissions</h2><p>Manage student applications and courses.</p></div><button class="btn sm red" id="logout">Logout</button></div>
+<p class="notice dashboard-notice" id="databaseNotice" hidden></p>
+<div class="stats"><article class="stat-card">Total<strong id="total">0</strong></article><article class="stat-card">Pending<strong id="pending">0</strong></article><article class="stat-card">Approved<strong id="approved">0</strong></article><article class="stat-card">Rejected<strong id="rejected">0</strong></article></div>
+<div class="tabs"><button class="btn sm" data-tab="admissions">Admissions</button><button class="btn sm gold" data-tab="courses">Courses</button></div>
+<section id="admissionsTab"><div class="bar"><input id="q" placeholder="Search name, contact, ID"><select id="status"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><select id="course"><option value="">All courses</option></select><select id="session"><option value="">All sessions</option><option>Girls</option><option>Boys</option></select><select id="sort"><option value="createdAt">Newest first</option><option value="studentName">Student name</option><option value="status">Status</option><option value="session">Session</option></select><button class="btn sm gold" id="csv">Export CSV</button><button class="btn sm" id="refresh">Refresh</button></div>
+<div class="bar"><select id="bulkAction"><option value="">Bulk action…</option><option value="approve">Approve</option><option value="reject">Reject</option><option value="pending">Set pending</option><option value="delete">Delete</option></select><button class="btn sm" id="applyBulk">Apply to selected</button><span id="count"></span></div>
+<div class="tw"><table><thead><tr><th><input type="checkbox" id="all"></th><th>Application</th><th>Student</th><th>Contact</th><th>Courses</th><th>Session</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty-state" id="emptyState" hidden><div class="empty-icon">◇</div><h3>No admissions yet</h3><p>New admission forms will appear here after submission.</p></div><p id="message" class="err"></p></section>
+<section id="coursesTab" hidden><h2>Course management</h2><form id="courseForm" class="sec"><input type="hidden" id="courseId"><div class="grid"><label>Name<input id="cname" required maxlength="80"></label><label>Short code<input id="ccode" required maxlength="12"></label><label>Description<input id="cdesc" maxlength="180"></label><label>Color<input id="ccolor" type="color" value="#2457d6"></label><label>Display order<input id="corder" type="number" min="0" value="0"></label><label><input id="cactive" type="checkbox" checked> Active</label></div><button class="btn sm" type="submit">Save course</button> <button type="button" class="btn sm red" id="cancelCourse">Clear</button></form><div class="tw"><table><thead><tr><th>Order</th><th>Course</th><th>Code</th><th>Active</th><th>Actions</th></tr></thead><tbody id="courseRows"></tbody></table></div></section>
+</section></main>
+<div class="modal" id="modal"><form class="card detail" id="editForm"><h2>Edit admission</h2><p id="editSummary" class="edit-summary"></p><input type="hidden" id="eid"><div id="editFields" class="grid"></div><div class="bar"><button class="btn sm" type="submit">Save changes</button><button type="button" class="btn sm red" id="closeModal">Close</button></div></form></div>
 <script>
-const $=s=>document.querySelector(s);
-let auth=sessionStorage.getItem('auth'),data=[];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=(m='GET',q='')=>fetch('/api/admin'+q,{method:m,headers:{Authorization:'Basic '+auth}});
-
+const $=selector=>document.querySelector(selector);
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const statusLabel={pending:'Pending',approved:'Approved',rejected:'Rejected'};
+let admissions=[],courses=[],editedPhoto="";
+async function api(path='',method='GET',body){
+  const response=await fetch('/api/admin'+path,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  let result={};try{result=await response.json()}catch{}
+  if(response.status===401){location.replace('/admin');throw Error('Session expired.')}
+  if(!response.ok)throw Error(result.error||'Request failed.');return result;
+}
 async function load(){
-  const r=await api();
-  if(r.status===401){sessionStorage.removeItem('auth');auth=null;return show(false,'Galat username ya password');}
-  data=(await r.json()).rows||[];show(true);draw();
+  const query=new URLSearchParams({q:$('#q').value,status:$('#status').value,course:$('#course').value,session:$('#session').value,sort:$('#sort').value,direction:$('#sort').value==='studentName'?'asc':'desc'});
+  try{
+    const result=await api('?'+query);admissions=result.rows||[];const stats=result.stats||{};$('#databaseNotice').hidden=true;
+    ['total','pending','approved','rejected'].forEach(key=>$('#'+key).textContent=stats[key]||0);
+    const selectedCourse=$('#course').value;courses=(result.courses||[]).map(name=>({name}));
+    $('#course').innerHTML='<option value="">All courses</option>'+courses.map(course=>`<option>${esc(course.name)}</option>`).join('');$('#course').value=selectedCourse;
+    $('#count').textContent=`${admissions.length} applications`;$('#message').textContent='';
+    $('#rows').innerHTML=admissions.map(item=>`<tr><td><input class="selected" type="checkbox" value="${esc(item._id)}"></td><td>${esc(item.appId)}</td><td><b>${esc(item.studentName)}</b><br>${esc(item.fatherName)}</td><td>${esc(item.contact)}</td><td>${esc((item.courses||[]).join(', '))}</td><td>${esc(item.session)}</td><td><span class="status-badge ${esc(item.status)}">${statusLabel[item.status]||'Pending'}</span></td><td>${new Date(item.createdAt).toLocaleDateString()}</td><td><div class="row-actions"><button class="btn sm" data-edit="${esc(item._id)}">View / Edit</button><button class="btn sm red" data-delete="${esc(item._id)}">Delete</button></div></td></tr>`).join('');$('#emptyState').hidden=admissions.length!==0;
+  }catch(error){$('#emptyState').hidden=true;$('#message').textContent=error.message;$('#databaseNotice').textContent='Database is unavailable, so admission records and totals cannot load. The login and dashboard are working; fix the MongoDB connection to manage saved data.';$('#databaseNotice').hidden=false;['total','pending','approved','rejected'].forEach(key=>$('#'+key).textContent='—');try{const fallback=await fetch('/api/courses'),data=await fallback.json();courses=(data.courses||[]).map(course=>({name:course.name}));$('#course').innerHTML='<option value="">All courses</option>'+courses.map(course=>`<option>${esc(course.name)}</option>`).join('')}catch{}}
 }
-function show(ok,msg=''){$('#login').style.display=ok?'none':'block';$('#panel').style.display=ok?'block':'none';$('#lerr').textContent=msg;}
-function draw(){
-  const q=$('#q').value.toLowerCase();
-  const list=data.filter(d=>JSON.stringify([d.studentName,d.fatherName,d.contact,d.whatsapp,d.address,d.courses]).toLowerCase().includes(q));
-  $('#count').textContent=`Total: ${list.length} / ${data.length} admissions`;
-  $('#rows').innerHTML=list.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.studentName)}</b></td><td>${esc(d.fatherName)}</td><td>${esc(d.contact)}</td><td>${esc((d.courses||[]).join(', '))}</td><td>${esc(d.session)}</td><td>${new Date(d.createdAt).toLocaleDateString()}</td><td style="white-space:nowrap"><button class="btn sm" onclick="view('${d._id}')">View</button> <button class="btn sm red" onclick="del('${d._id}')">Delete</button></td></tr>`).join('');
-}
-window.view=id=>{
-  const d=data.find(x=>x._id===id);
-  $('#mc').innerHTML=`<h2 style="color:#0b2a6f;text-align:center">${esc(d.studentName)}</h2>
-  ${d.photo?`<p style="text-align:center"><img src="${d.photo}" style="width:100px;border-radius:10px"></p>`:''}
-  <p><b>Father:</b> ${esc(d.fatherName)}</p><p><b>Contact:</b> ${esc(d.contact)}</p><p><b>WhatsApp:</b> ${esc(d.whatsapp)}</p>
-  <p><b>Address:</b> ${esc(d.address)}</p><p><b>Age / Gender:</b> ${esc(d.age)} / ${esc(d.gender)}</p>
-  <p><b>Education:</b> ${esc(d.education)} ${esc(d.educationOther)}</p><p><b>Courses:</b> ${esc((d.courses||[]).join(', '))}</p>
-  <p><b>Session:</b> ${esc(d.session)}</p><p><b>Interests:</b> ${esc((d.interests||[]).join(', '))} ${esc(d.interestOther)}</p>
-  <p><b>Date:</b> ${new Date(d.createdAt).toLocaleString()}</p>
-  <button class="btn" onclick="document.getElementById('m').classList.remove('show')" style="margin-top:12px">Close</button>`;
-  $('#m').classList.add('show');
-};
-window.del=async id=>{if(!confirm('Pakka delete karna hai?'))return;await api('DELETE','?id='+id);load();};
-$('#login').addEventListener('submit',e=>{e.preventDefault();auth=btoa($('#u').value+':'+$('#p').value);sessionStorage.setItem('auth',auth);load();});
-$('#q').addEventListener('input',draw);$('#ref').onclick=load;
-$('#out').onclick=()=>{sessionStorage.removeItem('auth');location.reload();};
-$('#csv').onclick=()=>{
-  const cols=['studentName','fatherName','contact','whatsapp','address','education','age','gender','courses','session','interests','createdAt'];
-  const q=v=>'"'+String(Array.isArray(v)?v.join(' | '):v??'').replace(/"/g,'""')+'"';
-  const csv=[cols.join(',')].concat(data.map(d=>cols.map(c=>q(d[c])).join(','))).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='admissions.csv';a.click();
-};
-if(auth) load();
-</script>
-</body>
-</html>
+async function loadCourses(){try{const result=await api('/courses');courses=result.courses||[];$('#courseForm').querySelectorAll('input,button').forEach(control=>control.disabled=false);$('#courseRows').innerHTML=courses.map(course=>`<tr><td>${course.order}</td><td>${esc(course.name)}<br>${esc(course.description)}</td><td>${esc(course.code)}</td><td>${course.active?'Active':'Inactive'}</td><td><button class="btn sm" data-course="${course._id}">Edit</button> <button class="btn sm red" data-course-delete="${course._id}">Delete</button></td></tr>`).join('')}catch(error){$('#message').textContent=error.message;$('#databaseNotice').textContent='These are the starter courses for viewing only. Course changes will save after the MongoDB connection is fixed.';$('#databaseNotice').hidden=false;$('#courseForm').querySelectorAll('input,button').forEach(control=>control.disabled=true);try{const response=await fetch('/api/courses'),result=await response.json();courses=result.courses||[];$('#courseRows').innerHTML=courses.map(course=>`<tr><td>${course.order}</td><td>${esc(course.name)}<br>${esc(course.description)}</td><td>${esc(course.code)}</td><td>Preview</td><td>Database required</td></tr>`).join('')}catch{}}}
+function field(id,label,value,type='text'){return `<label>${label}<input id="f${id}" type="${type}" value="${esc(value)}"></label>`}
+async function openAdmission(id){try{const result=await api('/'+encodeURIComponent(id)),item=result.admission;$('#eid').value=id;$('#editSummary').textContent=`${item.appId||id} · Submitted ${item.createdAt?new Date(item.createdAt).toLocaleString():'date unavailable'}`;
+  $('#editFields').innerHTML=`${field('studentName','Student name',item.studentName)}${field('fatherName','Father name',item.fatherName)}${field('contact','Contact',item.contact)}${field('whatsapp','WhatsApp',item.whatsapp)}${field('address','Address',item.address)}${field('age','Age',item.age,'number')}${field('gender','Gender',item.gender)}${field('education','Education',item.education)}${field('educationOther','Other education',item.educationOther)}${field('session','Session',item.session)}<fieldset class="edit-course-list full"><legend>Selected courses</legend>${(result.courses||courses).map(course=>{const name=typeof course==='string'?course:course.name;return '<label><input type="checkbox" class="fcourse" value="'+esc(name)+'" '+(item.courses.includes(name)?'checked':'')+'>'+esc(name)+'</label>'}).join('')}</fieldset><label>Status<select id="fstatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label><label class="full">Admin note<textarea id="fnote" maxlength="1000">${esc(item.adminNote)}</textarea></label><label>Interests, comma separated<input id="finterests" value="${esc((item.interests||[]).join(', '))}"></label><label>Other interest<input id="finterestOther" value="${esc(item.interestOther)}"></label><label class="full photo-edit">Student photo<input id="fphotoFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="photoPreview" alt="Student photo preview" src="${esc(item.photo)}" ${item.photo?'':'hidden'}><span><input id="removePhoto" type="checkbox"> Remove current photo</span></label>`;
+  editedPhoto=item.photo||'';$('#fphotoFile').addEventListener('change',event=>{const file=event.target.files[0];if(!file)return;document.querySelector("#removePhoto").checked=false;if(file.size>5*1024*1024){alert('Choose a photo smaller than 5 MB.');event.target.value='';return}const url=URL.createObjectURL(file),image=new Image();image.onload=()=>{const canvas=document.createElement('canvas');canvas.width=240;canvas.height=290;const scale=Math.max(240/image.width,290/image.height),width=image.width*scale,height=image.height*scale;canvas.getContext('2d').drawImage(image,(240-width)/2,(290-height)/2,width,height);editedPhoto=canvas.toDataURL('image/jpeg',.7);$('#photoPreview').src=editedPhoto;$('#photoPreview').hidden=false;URL.revokeObjectURL(url)};image.onerror=()=>{URL.revokeObjectURL(url);alert('This photo could not be opened.')};image.src=url});$('#fstatus').value=item.status||'pending';$('#modal').classList.add('show');
+}catch(error){$('#message').textContent=error.message}}
+$('#rows').addEventListener('click',async event=>{const edit=event.target.dataset.edit,remove=event.target.dataset.delete;if(edit)await openAdmission(edit);if(remove&&confirm('Delete this admission permanently?'))try{await api('/'+encodeURIComponent(remove),'DELETE');await load()}catch(error){$('#message').textContent=error.message}});
+$('#editForm').addEventListener('submit',async event=>{event.preventDefault();const value=id=>$('#f'+id).value;const body={studentName:value('studentName'),fatherName:value('fatherName'),contact:value('contact'),whatsapp:value('whatsapp'),address:value('address'),age:value('age'),gender:value('gender'),education:value('education'),educationOther:value('educationOther'),session:value('session'),courses:[...document.querySelectorAll('.fcourse:checked')].map(option=>option.value),status:$('#fstatus').value,adminNote:$('#fnote').value,interests:$('#finterests').value.split(',').map(item=>item.trim()).filter(Boolean),interestOther:value('interestOther'),photo:$('#removePhoto').checked?'':editedPhoto};try{await api('/'+encodeURIComponent($('#eid').value),'PUT',body);$('#modal').classList.remove('show');await load()}catch(error){alert(error.message)}});
+$('#closeModal').onclick=()=>$('#modal').classList.remove('show');
+$('#logout').onclick=async()=>{try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})}finally{location.replace('/admin')}};
+$('#refresh').onclick=load;['q','status','course','session','sort'].forEach(id=>$('#'+id).addEventListener(id==='q'?'input':'change',load));
+document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{const showCourses=button.dataset.tab==='courses';$('#admissionsTab').hidden=showCourses;$('#coursesTab').hidden=!showCourses;if(showCourses)loadCourses()});
+$('#all').onchange=()=>document.querySelectorAll('.selected').forEach(box=>box.checked=$('#all').checked);
+$('#applyBulk').onclick=async()=>{const ids=[...document.querySelectorAll('.selected:checked')].map(box=>box.value),action=$('#bulkAction').value;if(!ids.length||!action)return alert('Select admissions and an action first.');if(action==='delete'&&!confirm('Delete selected admissions permanently?'))return;try{await api('/bulk','POST',{ids,action});await load()}catch(error){alert(error.message)}};
+$('#csv').onclick=()=>{const quote=value=>'"'+String(Array.isArray(value)?value.join(' | '):value??'').replace(/"/g,'""')+'"',columns=['appId','studentName','fatherName','contact','whatsapp','address','age','gender','education','educationOther','courses','session','interests','interestOther','status','adminNote','createdAt'];const csv=[columns.join(','),...admissions.map(item=>columns.map(key=>quote(item[key])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),link=document.createElement('a');link.href=url;link.download='admissions.csv';link.click();URL.revokeObjectURL(url)};
+function clearCourse(){ $('#courseForm').reset();$('#courseId').value='';$('#ccolor').value='#2457d6';$('#cactive').checked=true }
+$('#cancelCourse').onclick=clearCourse;$('#courseForm').onsubmit=async event=>{event.preventDefault();const id=$('#courseId').value,body={name:$('#cname').value,code:$('#ccode').value,description:$('#cdesc').value,color:$('#ccolor').value,order:Number($('#corder').value),active:$('#cactive').checked};try{await api(id?'/courses/'+id:'/courses',id?'PUT':'POST',body);clearCourse();await load();await loadCourses()}catch(error){alert(error.message)}};
+$('#courseRows').onclick=async event=>{const course=courses.find(item=>item._id===event.target.dataset.course);if(course){$('#courseId').value=course._id;$('#cname').value=course.name;$('#ccode').value=course.code;$('#cdesc').value=course.description;$('#ccolor').value=course.color;$('#corder').value=course.order;$('#cactive').checked=course.active;return}const id=event.target.dataset.courseDelete;if(id&&confirm('Delete this course? Past applications keep their saved course name.'))try{await api('/courses/'+id,'DELETE');await load();await loadCourses()}catch(error){alert(error.message)}};
+(async()=>{try{await api('/session');await load()}catch{}})();
+</script></body></html>

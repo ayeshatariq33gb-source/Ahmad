@@ -1,1 +1,10 @@
-{ "rewrites": [{ "source": "/admin", "destination": "/admin.html" }] }
+{
+  "rewrites": [
+    { "source": "/public/index.html/admin", "destination": "/api/index?path=private/admin" },
+    { "source": "/public/index.html", "destination": "/" },
+    { "source": "/admin", "destination": "/api/index?path=private/admin" },
+    { "source": "/admin.html", "destination": "/api/index?path=private/admin" },
+    { "source": "/status", "destination": "/status.html" },
+    { "source": "/api/:path*", "destination": "/api/index?path=:path*" }
+  ]
+}
